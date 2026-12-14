@@ -20,6 +20,15 @@ body.tl-fill-default .markdown-source-view .cm-table-widget > .table-wrapper:not
 }
 /* endregion */
 
+/* region 长内容折行：列宽放不下无空格的长内容时在任意位置折行，不溢出到相邻单元格 */
+body.tl-wrap-long .markdown-preview-view table th,
+body.tl-wrap-long .markdown-preview-view table td,
+body.tl-wrap-long .markdown-source-view .cm-table-widget th,
+body.tl-wrap-long .markdown-source-view .cm-table-widget td {
+	overflow-wrap: break-word;
+}
+/* endregion */
+
 /* region 调整列宽时的光标 */
 body.tl-col-resize-hover,
 body.tl-col-resize-hover * {

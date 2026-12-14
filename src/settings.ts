@@ -48,6 +48,18 @@ export class TableLayoutSettingTab extends PluginSettingTab {
 			);
 		// endregion
 
+		// region 长内容折行
+		new Setting(containerEl)
+			.setName("长内容自动折行")
+			.setDesc("列宽放不下长代码、长链接等无空格内容时强制折行，避免内容溢出到相邻单元格；关闭后保持 Obsidian 默认行为。")
+			.addToggle((toggle) =>
+				toggle.setValue(this.plugin.settings.wrapLongContent).onChange(async (value) => {
+					this.plugin.settings.wrapLongContent = value;
+					await this.plugin.saveSettings();
+				}),
+			);
+		// endregion
+
 		// region 列宽限制
 		this.addNumberSetting("最小列宽（像素）", "拖动和自适应时单列不会小于该宽度。", "minColumnWidth", 10);
 		this.addNumberSetting("自适应列宽上限（像素）", "双击列边框按内容自适应时，单列不会超过该宽度，避免长文本把表格撑得过宽。", "autoFitMaxWidth", 50);
@@ -58,7 +70,7 @@ export class TableLayoutSettingTab extends PluginSettingTab {
 		for (const line of [
 			"拖动列边框：与右侧相邻列互相让出宽度，表格总宽不变。",
 			"拖动最后一列右边框或按住 Shift 拖动：只改当前列，表格可变窄（按表格位置对齐）或超宽（横向滚动）；总宽接近页面宽度时自动吸附为铺满。",
-			"双击列边框：该列按最长内容自适应宽度。",
+			"双击列边框：该列按最长内容自适应宽度；铺满时会挤压其余列内容则改为超宽（横向滚动），不影响已调好的列。",
 			"右键单元格 →「表格布局」：设置单元格、行、列、整表的水平/垂直对齐，表格位置，铺满页面与整表自适应。",
 		]) {
 			usage.createEl("li", { text: line });

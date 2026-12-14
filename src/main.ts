@@ -17,6 +17,9 @@ import { DEFAULT_SETTINGS, TableLayoutData, TableLayoutSettings, ViewKind, Width
 /** 开启「默认铺满」时添加到 body 的样式类 */
 const FILL_DEFAULT_CLASS = "tl-fill-default";
 
+/** 开启「长内容自动折行」时添加到 body 的样式类 */
+const WRAP_LONG_CLASS = "tl-wrap-long";
+
 /**
  * 表格布局插件：拖动调整列宽、双击自适应、铺满页面以及行/列/单元格对齐，样式保存在插件数据中，不改动笔记原文
  *
@@ -86,7 +89,7 @@ export default class TableLayoutPlugin extends Plugin {
 		this.observer?.disconnect();
 		this.observer = null;
 		this.styler?.stop();
-		document.body.removeClass(FILL_DEFAULT_CLASS, "tl-col-resize-hover", "tl-resizing");
+		document.body.removeClass(FILL_DEFAULT_CLASS, WRAP_LONG_CLASS, "tl-col-resize-hover", "tl-resizing");
 	}
 
 	/**
@@ -161,10 +164,12 @@ export default class TableLayoutPlugin extends Plugin {
 	}
 
 	/**
-	 * 按设置切换 body 上的默认铺满样式类
+	 * 按设置切换 body 上的默认铺满、长内容折行样式类
 	 */
 	private applyBodyClass(): void {
 		document.body.toggleClass(FILL_DEFAULT_CLASS, this.settings.fillByDefault);
+		// 长内容折行开关
+		document.body.toggleClass(WRAP_LONG_CLASS, this.settings.wrapLongContent);
 	}
 
 	/**

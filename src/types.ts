@@ -143,6 +143,8 @@ export interface TableLayoutSettings {
 	minColumnWidth: number;
 	/** 按内容自适应时单列的最大宽度（像素） */
 	autoFitMaxWidth: number;
+	/** 单元格放不下的长内容（如长代码、长链接）是否强制折行，避免溢出到相邻单元格 */
+	wrapLongContent: boolean;
 }
 
 /**
@@ -162,6 +164,7 @@ export const DEFAULT_SETTINGS: TableLayoutSettings = {
 	fillByDefault: true,
 	minColumnWidth: 40,
 	autoFitMaxWidth: 600,
+	wrapLongContent: true,
 };
 
 /**

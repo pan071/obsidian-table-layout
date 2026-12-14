@@ -161,19 +161,46 @@ export function autoFitColumn(binding: TableBinding, col: number, settings: Tabl
 	if (current.length === 1) {
 		return fixedWidth(values);
 	}
-	// 铺满模式：其余列按原比例分摊剩余宽度，放不下时转为超宽
+	// 铺满模式：其余列按原比例分摊剩余宽度，会挤压其余列的内容时转为超宽
 	if (currentMode(binding, settings) === WidthMode.Fill) {
 		const others = current.reduce((sum, w, i) => (i === col ? sum : sum + w), 0);
 		const remain = container - natural;
 		if (others > 0 && remain >= settings.minColumnWidth * (current.length - 1)) {
-			return fillWidth(current.map((w, i) => (i === col ? natural : (w * remain) / others)));
+			const scaled = current.map((w, i) => (i === col ? natural : (w * remain) / others));
+			if (!squeezesOthers(table, current, scaled, col, settings)) {
+				return fillWidth(scaled);
+			}
 		}
 	}
-	return fixedWidth(values);
+	// 其余列保持当前像素宽度，只改当前列；总宽接近页面宽度时吸附为铺满
+	return snapWidth(values, container);
 }
 
 /**
- * 计算整表按内容自适应后的列宽配置：按各列内容宽度比例铺满页面
+ * 判断按比例缩放后是否会让其余列比原先显示的内容更挤（即已自适应好的列被压回去）
+ *
+ * @param table 表格元素
+ * @param current 缩放前各列像素宽度
+ * @param scaled 缩放后各列像素宽度
+ * @param col 本次自适应的列号，不参与判断
+ * @param settings 插件设置
+ * @return 任一列被挤压时返回 true
+ */
+function squeezesOthers(table: HTMLTableElement, current: number[], scaled: number[], col: number, settings: TableLayoutSettings): boolean {
+	return scaled.some((width, i) => {
+		// 只检查被缩窄的其余列，变宽的列不会挤压内容
+		if (i === col || width >= current[i]) {
+			return false;
+		}
+		// 该列至少要保留「当前宽度」与「内容宽度」中较小者，原本就在换行的列不要求展开到内容宽度
+		const need = Math.min(current[i], clampWidth(measureNaturalWidth(table, i), settings));
+		// 留 1 像素容差，避免取整误差误判
+		return width < need - 1;
+	});
+}
+
+/**
+ * 计算整表按内容自适应后的列宽配置：内容总宽放得下页面时按各列内容宽度比例铺满，放不下时按内容宽度超宽显示
  *
  * @param binding 表格绑定
  * @param settings 插件设置
@@ -183,7 +210,13 @@ export function autoFitTable(binding: TableBinding, settings: TableLayoutSetting
 	const { table } = binding;
 	const count = table.rows[0]?.cells.length ?? 0;
 	const naturals = Array.from({ length: count }, (_, col) => clampWidth(measureNaturalWidth(table, col), settings));
-	return fillWidth(naturals);
+	const total = naturals.reduce((sum, w) => sum + w, 0);
+	// 内容总宽放得下页面时按内容比例铺满
+	if (total <= measureContainerWidth(binding) + SNAP_THRESHOLD) {
+		return fillWidth(naturals);
+	}
+	// 放不下时各列保持内容宽度，表格超宽横向滚动，避免压缩后内容溢出单元格
+	return fixedWidth(naturals);
 }
 
 /**
